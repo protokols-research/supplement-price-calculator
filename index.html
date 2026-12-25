@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Calculate the cost per serving, per 100 mg or per gram of an ingredient from one supplement label. Works offline with no saved prices.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Supplement price calculator | Protokols Research</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f6ee;--ink:#183d33;--line:#bec8bb;--dim:#4d6159;--lime:#d8eca8}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1040px;width:90%;margin:auto}
+nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{padding:24px 0;border-bottom:1px solid var(--line)}
+a{color:inherit;text-underline-offset:4px}
+nav a{font-size:17px;font-weight:700;letter-spacing:.13em;text-decoration:none}
+.tag,nav span{font-size:11px;font-weight:650;letter-spacing:.16em;text-transform:uppercase}
+h1,h2,p{margin:0}
+h1{font:normal clamp(40px,5vw,68px)/1.06 Georgia,serif;letter-spacing:-.047em;margin:44px 0 12px}
+header p{color:var(--dim);font-size:18px;max-width:62ch}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;margin:32px 0 24px;box-shadow:0 8px 34px #183d3309;border-radius:18px;overflow:hidden}
+section,aside{padding:clamp(22px,4vw,42px)}
+section{background:#fffef9;border:1px solid #d8ddd1;border-radius:18px 0 0 18px}
+h2{font:normal 28px Georgia,serif;letter-spacing:-.03em}
+button,select,input{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button{background:none;border:none;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+label{display:block;font-weight:600;font-size:15px;margin:20px 0 7px}
+label span{color:var(--dim);font-weight:400;font-size:13px}
+input,select{height:49px;border:1px solid #99ac9f;border-radius:7px;background:white;padding:0 13px;min-width:0;width:100%}
+select{width:96px;flex-shrink:0}
+:focus-visible{outline:3px solid #859c37;outline-offset:3px}
+small,footer{font-size:14px;color:var(--dim)}
+small{display:block;margin-top:10px}
+aside{background:var(--ink);color:var(--paper);display:flex;flex-direction:column;min-width:0}
+aside .tag{color:var(--lime);margin:6px 0 20px}
+output{font:normal 26px Georgia,serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#each{display:block;font-size:clamp(40px,5vw,66px);line-height:1.2;letter-spacing:-.03em;margin-bottom:22px}
+aside .row{border-top:1px solid #ffffff4a;padding:15px 0;flex-wrap:wrap}
+#hint{font-size:14px;color:var(--lime);margin-top:auto;padding-top:20px}
+details{border-bottom:1px solid var(--line);padding:0 0 20px}
+summary{font-weight:600;padding:8px 0}
+details p{max-width:72ch;color:var(--dim);margin:10px 0}
+footer{padding:22px 0 36px;flex-wrap:wrap}
+@media(max-width:730px){.grid{grid-template-columns:1fr;margin-top:24px}section{border-radius:18px 18px 0 0}h1{margin-top:30px}header p{font-size:16px}nav{padding:18px 0}aside .tag{margin-bottom:8px}aside .row{padding:10px 0}#each{margin-bottom:14px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="https://www.protokols.co.uk/">PROTOKOLS</a><span>Research</span></nav>
+<header>
+<h1>Supplement price calculator</h1>
+<p>Use one pack and its label to work out the cost per serving. Add an ingredient amount to see the cost by weight.</p>
+</header>
+<div class="grid">
+<section aria-labelledby="pack">
+<div class="row"><h2 id="pack">Your pack</h2><button id="clear" type="button">Clear all</button></div>
+<label for="price">Pack price (£)</label>
+<input id="price" type="text" inputmode="decimal" maxlength="10" autocomplete="off">
+<label for="servings">Servings per pack</label>
+<input id="servings" type="text" inputmode="numeric" maxlength="7" autocomplete="off" aria-describedby="serving-note">
+<small id="serving-note">If two capsules make one serving, a pack of 60 gives 30 servings.</small>
+<label for="amount">Ingredient per serving <span>· Optional</span></label>
+<div class="row">
+<input id="amount" type="text" inputmode="decimal" maxlength="16" autocomplete="off" aria-describedby="amount-note">
+<select aria-label="Ingredient unit" id="unit"><option>mg</option><option>g</option><option>µg</option></select>
+</div>
+<small id="amount-note">Use the amount of one active ingredient in a full serving. For magnesium, use the elemental amount on the label.</small>
+</section>
+<aside aria-label="Calculated costs" aria-live="polite" aria-atomic="true">
+<p class="tag">Your results</p>
+<p>Cost per serving</p><output id="each" for="price servings">—</output>
+<div class="row">Per 100 mg <output id="hundred">—</output></div>
+<div class="row">Per gram <output id="gram">—</output></div>
+<p id="hint">Enter the pack price and number of servings to begin.</p>
+<noscript>Enable JavaScript to calculate costs.</noscript>
+</aside>
+</div>
+<details><summary>How are these figures calculated?</summary>
+<p>Divide the pack price by the number of servings. For the cost per 100 mg, multiply that unrounded result by 100 and divide by the ingredient amount in milligrams. For a gram, use 1,000 instead.</p>
+<p>One gram equals 1,000 mg. One mg equals 1,000 µg. The calculator can’t convert international units (IU) to mass. For a blend, the full pack cost is used for the selected ingredient.</p>
+<p>These figures describe cost only. They say nothing about quality, effectiveness or how much to take.</p></details>
+<footer><span>Calculations stay in this tab. No entries are saved.</span><a href="https://github.com/protokols-research/supplement-price-calculator">View source on GitHub ↗</a></footer>
+</main>
+<script src="calculator.js"></script>
+</body></html>

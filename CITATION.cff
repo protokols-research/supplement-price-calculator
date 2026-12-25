@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the project and include the version you used."
+title: "Supplement price calculator"
+authors:
+  - name: "Protokols Research"
+version: "1.0.0"
+type: software
+repository-code: "https://github.com/protokols-research/supplement-price-calculator"
+url: "https://github.com/protokols-research/supplement-price-calculator"
